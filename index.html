@@ -172,7 +172,7 @@ aside,.hist,dialog{border:3px solid #000;box-shadow:5px 5px 0 #000}
         <div class="legend">
           <span><i style="background:var(--ok)"></i>Right</span>
           <span><i style="background:linear-gradient(90deg,#bda4ff 50%,#e8402a 50%)"></i>Rarity | colour</span>
-          <span><i style="background:var(--no)"></i>No match</span>
+          <span><i style="background:var(--no)"></i>Unknown</span>
         </div>
       </div>
     </div>
@@ -182,7 +182,7 @@ aside,.hist,dialog{border:3px solid #000;box-shadow:5px 5px 0 #000}
 
 <dialog id="help"><div class="dh"><h2>How to play</h2><button class="x" data-close aria-label="Close">×</button></div><div class="db">
 <p>Rebuild the hidden hive combos in 6 tries. Easy hides 1, Medium 2, Hard 3. Some hexes stay empty.</p>
-<p>Each placed bee gets an outline. <b style="color:var(--ok)">Green</b>: right bee. Otherwise the outline shows what matches that spot: its rarity colour, its bee colour (red, blue or white), or rarity on the left half and colour on the right when both match. <b style="color:#8a94a6">Grey</b>: neither.</p>
+<p>After each guess the hive clears, keeping bees in the right spot (green). Each hex outline remembers what you found: rarity colour on the left half, bee colour (red, blue or white) on the right, grey while unknown.</p>
 <p>Combos keep their in-game shape and are never rotated. Gifted isn't needed. New puzzles at midnight.</p>
 </div></dialog>
 
@@ -236,11 +236,24 @@ function beeHex(n,x,y,R){
 }
 function beeIcon(n){return `<img src="${FACES[n]}" alt="" style="border-color:${RCOL[BEE[n].r]}">`}
 const BCOL={R:"#e8402a",B:"#2f7fe0",W:"#ffffff"};
-/* feedback ring: green when right; otherwise rarity colour on the left half, bee colour on the right half, for whichever matched */
+/* feedback ring: green when right; otherwise always split, rarity colour on the left half and bee colour on the right, grey where unknown */
+const GREEN="#3fbf5a",UNK="#3a4352";
 function ringCols(n,f){
-  if(f.s===2)return["#3fbf5a","#3fbf5a"];
-  const rc=f.r?RCOL[BEE[n].r]:null,cc=f.c?BCOL[BEE[n].c]:null;
-  if(rc&&cc)return[rc,cc];const one=rc||cc||"#3a4352";return[one,one];
+  if(f.s===2)return[GREEN,GREEN];
+  return[f.r?RCOL[BEE[n].r]:UNK,f.c?BCOL[BEE[n].c]:UNK];
+}
+/* what every guess so far has revealed about each hex */
+function knownCells(){
+  const kn={};
+  for(const g of G.guesses)for(const k in g.b){const n=g.b[k],f=g.f[k],o=kn[k]||(kn[k]={});
+    if(f.s===2){o.ok=n;o.r=BEE[n].r;o.c=BEE[n].c}else{if(f.r)o.r=BEE[n].r;if(f.c)o.c=BEE[n].c}}
+  return kn;
+}
+function knownRing(o,n){
+  if(!o)return null;
+  if(o.ok&&n===o.ok)return[GREEN,GREEN];
+  if(!o.r&&!o.c)return null;
+  return[o.r?RCOL[o.r]:UNK,o.c?BCOL[o.c]:UNK];
 }
 
 /* layout of the 5x5 hive in svg units */
@@ -332,22 +345,21 @@ const SCOL=["var(--no)","var(--near)","var(--ok)"];
 
 function hiveSVG(board,fb,opts={}){
   const R0=R;let s=HXDEF;
-  for(const k of P.keys){const{x,y}=pos(k),n=board[k],f=n&&fb&&fb[k];
+  for(const k of P.keys){const{x,y}=pos(k),n=board[k];
+    const ring=opts.kn?knownRing(opts.kn[k],n):(n&&fb&&fb[k]?ringCols(n,fb[k]):null);
     s+=`<g class="c" data-k="${k}">`;
-    if(f){const[l,r]=ringCols(n,f);
-      s+=`<polygon class="bg" points="${hexPts(x,y,R0-1.5)}" fill="${l}"/><polygon points="${halfPts(x,y,R0-1.5,1)}" fill="${r}"/>`}
+    if(ring){
+      s+=`<polygon class="bg" points="${hexPts(x,y,R0-1.5)}" fill="${ring[0]}"/><polygon points="${halfPts(x,y,R0-1.5,1)}" fill="${ring[1]}"/>`;
+      if(!n)s+=`<polygon points="${hexPts(x,y,R0*.76)}" fill="var(--cell)"/>`;
+    }
     else s+=`<polygon class="bg" points="${hexPts(x,y,R0-1.5)}" fill="${opts.reveal&&P.cells[k]&&!n?"#a88a2a":"var(--cell)"}" stroke="#c9a636" stroke-width="2"/>`;
-    if(n)s+=`<g class="pop" style="transform-origin:${x}px ${y}px">${beeHex(n,x,y,R0*(f?.76:.86))}</g>`;
+    if(n)s+=`<g class="pop" style="transform-origin:${x}px ${y}px">${beeHex(n,x,y,R0*(ring?.76:.86))}</g>`;
     s+="</g>";
   }
   return s;
 }
 function renderBoard(){
-  const last=G.guesses[G.guesses.length-1];
-  /* show feedback on hexes that still hold the bee they had at the last guess */
-  let fb=null;
-  if(last){fb={};for(const k in G.board)if(last.b[k]===G.board[k])fb[k]=last.f[k]}
-  const svg=$("hive");svg.setAttribute("viewBox",vbFor(P.keys));svg.innerHTML=hiveSVG(G.board,fb);
+  const svg=$("hive");svg.setAttribute("viewBox",vbFor(P.keys));svg.innerHTML=hiveSVG(G.board,null,{kn:knownCells()});
   const act=activeOn(G.board);$("actBox").hidden=!act.length;$("active").innerHTML=act.map(n=>`<li>${esc(n)}</li>`).join("");
 }
 function renderSide(){
@@ -405,8 +417,10 @@ $("submit").addEventListener("click",()=>{
   const b={...G.board};G.guesses.push({b,f:feedback(b)});
   if(won(b))G.status="won";else if(G.guesses.length>=MAXT)G.status="lost";
   if(G.status!=="play")record();
+  /* clear the hive for the next try, keeping bees already in the right spot */
+  const f=G.guesses.at(-1).f;G.board={};for(const k in b)if(f[k].s===2)G.board[k]=b[k];
   save();renderAll();
-  if(G.status==="play"){const f=G.guesses.at(-1).f,r=Object.values(f).filter(x=>x.s===2).length;say(`${r}/${Object.keys(P.cells).length} right`)}
+  if(G.status==="play"){const r=Object.values(f).filter(x=>x.s===2).length;say(`${r}/${Object.keys(P.cells).length} right`)}
   else{say(G.status==="won"?"Solved!":"Out of tries.");setTimeout(showEnd,400)}
 });
 function record(){
