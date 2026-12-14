@@ -150,6 +150,26 @@ aside,.hist,dialog{border:3px solid #000;box-shadow:5px 5px 0 #000}
 .lb .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb .sc{color:#c9d0dc}
 .lbh{font-size:13px;color:var(--mute);display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;padding:0 12px}
+
+/* profile, icons, levels */
+.mebtn{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px}
+.mebtn img{width:30px;height:30px;border:2px solid #000;image-rendering:auto}
+.pcard{display:flex;gap:14px;align-items:center;background:#121821;border:2px solid #000;padding:12px}
+.pcard img{width:84px;height:84px;border:3px solid #000;flex:none}
+.pcard>div{flex:1;display:flex;flex-direction:column;gap:6px}
+.pcard b{font:400 15px/1.4 "Press Start 2P",ui-monospace,monospace}
+.xpbar{height:14px;background:#2a3140;border:2px solid #000}
+.xpbar i{display:block;height:100%;background:var(--gold)}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px}
+.icons button{background:#121821;border:2px solid #000;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;color:#c9d0dc;min-height:44px}
+.icons img{width:48px;height:48px;border:3px solid}
+.icons button.on{border-color:var(--acc2);background:#211b35;color:#fff}
+.icons button:disabled{cursor:not-allowed;color:var(--mute)}
+.icons button:disabled img{filter:grayscale(1) brightness(.45)}
+.lb .nm{display:flex;align-items:center;gap:8px}
+.lb .nm img{width:28px;height:28px;border:2px solid #000;flex:none}
+.lb .nm small{font-size:13px;color:var(--gold);flex:none}
+.lb .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -164,6 +184,7 @@ aside,.hist,dialog{border:3px solid #000;box-shadow:5px 5px 0 #000}
   <div class="navr">
     <button class="btn" id="bookBtn">Combo book</button>
     <button class="btn" id="lbBtn">Leaderboards</button>
+    <button class="btn mebtn" id="meBtn" hidden><img id="meIcon" alt=""><span id="meLv">Profile</span></button>
     <button class="btn" id="helpBtn">How to play</button>
   </div>
 </nav>
@@ -216,8 +237,16 @@ aside,.hist,dialog{border:3px solid #000;box-shadow:5px 5px 0 #000}
 <dialog id="lbD"><div class="dh"><h2>Leaderboards</h2><button class="x" data-close aria-label="Close">×</button></div><div class="db">
 <div class="chips" id="lbTabs"></div>
 <div id="lbBody"></div>
-<div class="namerow"><input id="lbName" maxlength="16" placeholder="Your name" autocomplete="nickname" aria-label="Your leaderboard name"><button class="btn" id="lbSave">Save name</button></div>
+<button class="btn" id="lbMe">Your profile</button>
+</div></dialog>
+
+<dialog id="meD"><div class="dh"><h2>Profile</h2><button class="x" data-close aria-label="Close">×</button></div><div class="db">
+<div class="pcard"><img id="pfIcon" alt=""><div><b id="pfName">New player</b><span id="pfLv">Level 1</span><div class="xpbar"><i id="pfXp"></i></div><span id="pfXpT" class="empty"></span></div></div>
+<div class="namerow"><input id="lbName" maxlength="16" placeholder="Your name" autocomplete="nickname" aria-label="Your name"><button class="btn" id="lbSave">Save name</button></div>
 <p id="lbMsg" class="empty"></p>
+<p class="lbsub">Bee icon</p>
+<p class="empty" id="pfNext"></p>
+<div class="icons" id="pfBees"></div>
 </div></dialog>
 
 <dialog id="endD"><div class="dh"><h2 id="endT">Solved!</h2><button class="x" data-close aria-label="Close">×</button></div><div class="db">
@@ -225,6 +254,7 @@ aside,.hist,dialog{border:3px solid #000;box-shadow:5px 5px 0 #000}
 <svg id="endHive" style="width:min(320px,100%);margin:0 auto;display:block"></svg>
 <div class="book" id="endCombos"></div>
 <div class="big" id="endStats"></div>
+<p class="lbsub" id="xpMsg" hidden></p>
 <div id="postBox" hidden><div class="namerow"><input id="nameIn" maxlength="16" placeholder="Your name" autocomplete="nickname" aria-label="Name for leaderboard"><button class="btn p" id="postBtn">Post score</button></div><p id="postMsg" class="empty"></p></div>
 <div class="tools"><button class="btn p" id="share">Copy result</button><button class="btn" id="endNew" hidden>New puzzle</button></div>
 <p id="shareMsg" class="empty"></p>
@@ -478,7 +508,7 @@ function showEnd(){
   const s=store.get(SK+"stats:"+G.mode,{p:0,w:0,st:0,best:0});
   $("endStats").innerHTML=[["Played",s.p],["Win %",s.p?Math.round(s.w/s.p*100):0],["Streak",s.st],["Best",s.best]].map(([a,b])=>`<div><b>${b}</b>${a}</div>`).join("");
   $("endNew").hidden=G.mode!=="unl";$("shareMsg").textContent="";
-  showPostBox();$("endD").showModal();
+  showPostBox();showXp();$("endD").showModal();
 }
 $("share").addEventListener("click",async()=>{
   const tot=Object.keys(P.cells).length;
@@ -510,14 +540,25 @@ async function sb(path,opt={}){
   const r=await fetch(SB_URL.replace(/\/$/,"")+"/rest/v1/"+path,{...opt,headers:hd});
   if(r.status===409)return "dup";
   if(!r.ok)throw new Error("HTTP "+r.status);
-  return r.status===201||r.status===204?null:r.json();
+  const t=await r.text();return t?JSON.parse(t):null;
+}
+/* the name lives in the database (players table); scores point at the player, so a rename shows everywhere */
+const SECRET=(()=>{let s=store.get(SK+"secret","");if(!s){s=(crypto.randomUUID?crypto.randomUUID()+crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));store.set(SK+"secret",s)}return s})();
+async function setName(name){
+  await sb("rpc/set_name",{method:"POST",body:JSON.stringify({p_id:PID,p_secret:SECRET,p_name:name})});
+  store.set(SK+"name",name);store.set(SK+"reg",name);
 }
 async function postScore(){
   if(!LB||G.posted||G.status==="play")return false;
   const name=store.get(SK+"name","");if(!name)return false;
-  await sb("scores",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({player:PID,name,mode:G.mode,day:G.mode==="unl"?null:TODAY,guesses:G.status==="won"?G.guesses.length:7,won:G.status==="won",hints:G.hints})});
-  G.posted=true;save();return true;
+  if(store.get(SK+"reg","")!==name)await setName(name);
+  await sb("rpc/post_score",{method:"POST",body:JSON.stringify({p_id:PID,p_secret:SECRET,p_mode:G.mode,p_day:G.mode==="unl"?null:TODAY,p_guesses:G.status==="won"?G.guesses.length:7,p_won:G.status==="won",p_hints:G.hints,p_combos:G.k})});
+  G.posted=true;G.xp=xpFor(G.status==="won",G.guesses.length,G.k);save();
+  const before=ME.level;await loadMe();
+  if(ME.level>before){const t=Object.entries(TIER).find(([,l])=>l>before&&l<=ME.level);G.lvMsg=`Level ${ME.level}!`+(t?` ${t[0]} bees unlocked.`:"");save()}
+  return true;
 }
+function showXp(){const m=$("xpMsg");m.hidden=!G.posted||!G.xp;m.textContent=G.xp?`+${G.xp} XP`+(G.lvMsg?` · ${G.lvMsg}`:""):""}
 function showPostBox(){
   const box=$("postBox");box.hidden=!LB||!!G.posted||G.status==="play";
   $("nameIn").value=store.get(SK+"name","");$("postMsg").textContent="";
@@ -525,8 +566,8 @@ function showPostBox(){
 $("postBtn").addEventListener("click",async()=>{
   const name=cleanName($("nameIn").value);
   if(name.length<2){$("postMsg").textContent="Use 2–16 letters or numbers.";return}
-  store.set(SK+"name",name);$("postMsg").textContent="Posting…";
-  try{await postScore();$("postBox").hidden=true}catch(e){$("postMsg").textContent="Couldn't post. Try again."}
+  $("postMsg").textContent="Posting…";
+  try{await setName(name);await postScore();$("postBox").hidden=true;showXp()}catch(e){$("postMsg").textContent="Couldn't post. Try again."}
 });
 let lbTab="easy",lbTok=0;
 const LBT={easy:"Easy",medium:"Medium",hard:"Hard",unl:"Unlimited"};
@@ -537,25 +578,64 @@ async function renderLB(){
   body.innerHTML=`<p class="empty">Loading…</p>`;
   try{
     if(lbTab==="unl"){
-      const rows=await sb("unl_stats?select=player,name,played,wins,win_rate,avg_guesses&order=wins.desc,win_rate.desc,played.desc&limit=50");
+      const rows=await sb("unl_stats?select=player,name,icon,level,played,wins,win_rate,avg_guesses&order=wins.desc,win_rate.desc,played.desc&limit=50");
       if(tok!==lbTok)return;
-      body.innerHTML=`<p class="lbsub">All time</p>`+(rows.length?`<div class="lbh"><span>#</span><span>Name</span><span>Wins · Played · Win% · Avg</span></div><ol class="lb">${rows.map((r,i)=>`<li class="${r.player===PID?"me":""}"><span class="rk">${i+1}</span><span class="nm">${esc(r.name)}</span><span class="sc">${+r.wins} · ${+r.played} · ${+r.win_rate}% · ${r.avg_guesses==null?"–":(+r.avg_guesses).toFixed(1)}</span></li>`).join("")}</ol>`:`<p class="empty">No games yet.</p>`);
+      body.innerHTML=`<p class="lbsub">All time</p>`+(rows.length?`<div class="lbh"><span>#</span><span>Name</span><span>Wins · Played · Win% · Avg</span></div><ol class="lb">${rows.map((r,i)=>`<li class="${r.player===PID?"me":""}"><span class="rk">${i+1}</span>${who(r)}<span class="sc">${+r.wins} · ${+r.played} · ${+r.win_rate}% · ${r.avg_guesses==null?"–":(+r.avg_guesses).toFixed(1)}</span></li>`).join("")}</ol>`:`<p class="empty">No games yet.</p>`);
     }else{
-      const rows=await sb(`scores?select=player,name,guesses,won,hints&mode=eq.${lbTab}&day=eq.${TODAY}&order=won.desc,guesses.asc,hints.asc,created_at.asc&limit=1000`);
+      const rows=await sb(`daily_scores?select=player,name,icon,level,guesses,won,hints&mode=eq.${lbTab}&day=eq.${TODAY}&order=won.desc,guesses.asc,hints.asc,created_at.asc&limit=1000`);
       if(tok!==lbTok)return;
       const n=rows.length,w=rows.filter(r=>r.won),avg=w.length?(w.reduce((s,r)=>s+r.guesses,0)/w.length).toFixed(1):"–";
       const d=[1,2,3,4,5,6,7].map(g=>rows.filter(r=>r.guesses===g).length),mx=Math.max(1,...d);
       body.innerHTML=`<p class="lbsub">Today · Day ${DAYNO}</p>
 <div class="big"><div><b>${n}</b>Players</div><div><b>${n?Math.round(w.length/n*100):0}%</b>Solved</div><div><b>${avg}</b>Avg tries</div></div>
 <div class="dist">${d.map((c,i)=>`<div class="dr${i===6?" dx":""}"><span>${i===6?"X":i+1}</span><i style="width:${(c/mx*100).toFixed(1)}%"></i><b>${c}</b></div>`).join("")}</div>`+
-      (n?`<ol class="lb">${rows.slice(0,50).map((r,i)=>`<li class="${r.player===PID?"me":""}"><span class="rk">${i+1}</span><span class="nm">${esc(r.name)}</span><span class="sc">${r.won?r.guesses:"X"}/6${r.hints?` · ${+r.hints} hint`:""}</span></li>`).join("")}</ol>`:`<p class="empty">No one has finished today's ${LBT[lbTab]} yet.</p>`);
+      (n?`<ol class="lb">${rows.slice(0,50).map((r,i)=>`<li class="${r.player===PID?"me":""}"><span class="rk">${i+1}</span>${who(r)}<span class="sc">${r.won?r.guesses:"X"}/6${r.hints?` · ${+r.hints} hint`:""}</span></li>`).join("")}</ol>`:`<p class="empty">No one has finished today's ${LBT[lbTab]} yet.</p>`);
     }
   }catch(e){if(tok===lbTok)body.innerHTML=`<p class="empty">Couldn't load the leaderboard.</p>`}
 }
 $("lbTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;lbTab=b.dataset.t;renderLB()});
 $("lbBtn").hidden=!LB;
-$("lbBtn").addEventListener("click",()=>{lbTab=G.mode;$("lbName").value=store.get(SK+"name","");$("lbMsg").textContent="";renderLB();$("lbD").showModal()});
-$("lbSave").addEventListener("click",()=>{const n=cleanName($("lbName").value);if(n.length<2){$("lbMsg").textContent="Use 2–16 letters or numbers.";return}store.set(SK+"name",n);$("lbName").value=n;$("lbMsg").textContent="Saved. New scores use this name."});
+$("lbBtn").addEventListener("click",()=>{lbTab=G.mode;renderLB();$("lbD").showModal()});
+$("lbSave").addEventListener("click",async()=>{const n=cleanName($("lbName").value);if(n.length<2){$("lbMsg").textContent="Use 2–16 letters or numbers.";return}
+  $("lbName").value=n;$("lbMsg").textContent="Saving…";
+  try{await setName(n);$("lbMsg").textContent="Saved.";await loadMe();renderMe()}catch(e){$("lbMsg").textContent="Couldn't save. Try again."}});
+
+/* ---------- profile: level from XP, bee icon unlocked by level ---------- */
+const TIER={Common:1,Rare:5,Epic:10,Legendary:15,Mythic:20,Event:25};
+const xpFor=(won,g,k)=>Math.round((10+(won?20+(7-g)*5:0))*(1+.5*(k-1)));
+const iconOf=n=>FACES[n]?n:"Basic";
+const who=r=>`<span class="nm"><img src="${FACES[iconOf(r.icon)]}" alt=""><span>${esc(r.name)}</span><small>Lv ${+r.level||1}</small></span>`;
+let ME={name:"",icon:"Basic",xp:0,level:1};
+async function loadMe(){
+  if(!LB)return;
+  try{const r=await sb(`player_cards?select=name,icon,xp,level&player=eq.${encodeURIComponent(PID)}`);
+    if(r&&r[0])ME={name:r[0].name,icon:iconOf(r[0].icon),xp:+r[0].xp,level:+r[0].level};}catch(e){}
+  $("meIcon").src=FACES[ME.icon];$("meLv").textContent="Lv "+ME.level;
+}
+function renderMe(){
+  $("pfIcon").src=FACES[ME.icon];$("pfIcon").style.borderColor=RCOL[BEE[ME.icon].r];
+  $("pfName").textContent=ME.name||store.get(SK+"name","")||"New player";
+  $("pfLv").textContent="Level "+ME.level;
+  const into=ME.xp%100;$("pfXp").style.width=into+"%";$("pfXpT").textContent=`${into} / 100 XP to level ${ME.level+1}`;
+  const next=Object.entries(TIER).find(([,l])=>l>ME.level);
+  $("pfNext").textContent=next?`${next[0]} bees unlock at level ${next[1]}.`:"Every bee is unlocked.";
+  $("pfBees").innerHTML=NAMES.map(n=>{const need=TIER[BEE[n].r],lock=ME.level<need;
+    return `<button data-b="${n}" class="${ME.icon===n?"on":""}" ${lock?"disabled":""} title="${n}${lock?` · level ${need}`:""}"><img src="${FACES[n]}" alt="" style="border-color:${RCOL[BEE[n].r]}">${lock?"Lv "+need:n}</button>`}).join("");
+}
+$("pfBees").addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b||b.disabled)return;
+  const name=store.get(SK+"name","");if(!name){$("lbMsg").textContent="Save a name first.";return}
+  $("lbMsg").textContent="Saving…";
+  try{if(store.get(SK+"reg","")!==name)await setName(name);
+    await sb("rpc/set_icon",{method:"POST",body:JSON.stringify({p_id:PID,p_secret:SECRET,p_icon:b.dataset.b})});
+    ME.icon=b.dataset.b;$("lbMsg").textContent="";renderMe();$("meIcon").src=FACES[ME.icon]}
+  catch(err){$("lbMsg").textContent="Couldn't change icon. Try again."}
+});
+const openMe=()=>{$("lbName").value=store.get(SK+"name","");$("lbMsg").textContent="";renderMe();$("meD").showModal();loadMe().then(renderMe)};
+$("meBtn").addEventListener("click",openMe);
+$("lbMe").addEventListener("click",()=>{$("lbD").close();openMe()});
+$("meBtn").hidden=!LB;
+loadMe();
 
 window.claude?.hot?.snapshot?.(()=>({mode:G.mode}));
 setGame(loadGame(mode));
