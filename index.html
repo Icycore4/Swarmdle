@@ -497,7 +497,7 @@ document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{if
 
 
 /* ---------- leaderboards (Supabase REST, no player accounts) ---------- */
-const SB_URL="",SB_KEY="";
+const SB_URL="https://hbjtjztwvdpmcbafokbu.supabase.co",SB_KEY="sb_publishable_VjCdfvE9-TG966tLe4BzBQ_qYbynv0e";
 const LB=!!(SB_URL&&SB_KEY);
 const PID=(()=>{let p=store.get(SK+"pid","");if(!p){p=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));store.set(SK+"pid",p)}return p})();
 const cleanName=s=>String(s||"").replace(/[^A-Za-z0-9 _-]/g,"").replace(/\s+/g," ").trim().slice(0,16);
