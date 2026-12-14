@@ -50,7 +50,7 @@ aside p{margin:0;color:var(--mute);font-size:14px}
 .bee.k1 .dot{background:var(--near)}.bee.k2 .dot{background:var(--ok)}
 .stage{display:flex;flex-direction:column;gap:16px}
 .board{background:linear-gradient(160deg,#c99f22,#e0b93a 55%,#b88d15);border-radius:20px;padding:clamp(14px,3vw,28px);display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,260px);gap:20px;align-items:start;box-shadow:inset 0 0 60px rgba(90,60,0,.35)}
-.hivewrap{display:flex;justify-content:center}
+.hivewrap{display:flex;flex-direction:column;align-items:center;gap:14px}
 #hive{width:100%;max-width:520px;height:auto;display:block;touch-action:manipulation}
 #hive .c{cursor:pointer}
 #hive .c:hover .bg{fill:#8f7a2a}
@@ -170,6 +170,13 @@ aside,.hist,dialog{border:3px solid #000;box-shadow:5px 5px 0 #000}
 .lb .nm img{width:28px;height:28px;border:2px solid #000;flex:none}
 .lb .nm small{font-size:13px;color:var(--gold);flex:none}
 .lb .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.tray{width:100%;max-width:520px;background:rgba(40,28,0,.28);border:3px solid #2b1f00;box-shadow:4px 4px 0 rgba(43,31,0,.6);padding:10px 12px;font-family:"Pixelify Sans",ui-monospace,monospace}
+.tray p{margin:0 0 8px;font:400 12px/1.4 "Press Start 2P",ui-monospace,monospace;color:#231800}
+#trayBees{display:flex;flex-wrap:wrap;gap:8px}
+#trayBees button{background:#2b1f00;border:3px solid #ff9f1a;padding:4px 4px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#ffe7a1;font-size:13px;min-width:64px;box-shadow:3px 3px 0 #000}
+#trayBees button.on{background:#4a3500;border-color:#fff}
+#trayBees img{width:44px;height:44px}
 </style>
 </head>
 <body>
@@ -199,7 +206,7 @@ aside,.hist,dialog{border:3px solid #000;box-shadow:5px 5px 0 #000}
   </aside>
   <section class="stage">
     <div class="board">
-      <div class="hivewrap"><svg id="hive" role="img" aria-label="Your hive, 5 by 5 hexagons"></svg></div>
+      <div class="hivewrap"><svg id="hive" role="img" aria-label="Your hive"></svg><div class="tray" id="tray" hidden><p>Wrong spot</p><div id="trayBees"></div></div></div>
       <div class="side">
         <h3 id="title">Daily</h3>
         <div class="stat"><span>Combos</span><b id="nCombos">1</b></div>
@@ -214,6 +221,7 @@ aside,.hist,dialog{border:3px solid #000;box-shadow:5px 5px 0 #000}
         <div id="actBox" hidden><h3 style="margin-bottom:6px">Formed</h3><ul id="active"></ul></div>
         <div class="legend">
           <span><i style="background:var(--ok)"></i>Right</span>
+          <span><i style="background:#ff9f1a"></i>Wrong spot</span>
           <span><i style="background:linear-gradient(90deg,#bda4ff 50%,#e8402a 50%)"></i>Rarity | colour</span>
           <span><i style="background:var(--no)"></i>Unknown</span>
         </div>
@@ -225,7 +233,7 @@ aside,.hist,dialog{border:3px solid #000;box-shadow:5px 5px 0 #000}
 
 <dialog id="help"><div class="dh"><h2>How to play</h2><button class="x" data-close aria-label="Close">×</button></div><div class="db">
 <p>Rebuild the hidden hive combos in 6 tries. Easy hides 1, Medium 2, Hard 3. Some hexes stay empty.</p>
-<p>After each guess the hive clears, keeping bees in the right spot (green). Each hex outline remembers what you found: rarity colour on the left half, bee colour (red, blue or white) on the right, grey while unknown.</p>
+<p>After each guess the hive clears, keeping bees in the right spot (green). Each hex outline remembers what you found: rarity colour on the left half, bee colour (red, blue or white) on the right, grey while unknown. A bee in the pattern but in the wrong spot turns orange and waits under the hive.</p>
 <p>Combos keep their in-game shape and are never rotated. Gifted isn't needed. New puzzles at midnight.</p>
 </div></dialog>
 
@@ -297,9 +305,10 @@ function beeHex(n,x,y,R){
 function beeIcon(n){return `<img src="${FACES[n]}" alt="" style="border-color:${RCOL[BEE[n].r]}">`}
 const BCOL={R:"#e8402a",B:"#2f7fe0",W:"#ffffff"};
 /* feedback ring: green when right; otherwise always split, rarity colour on the left half and bee colour on the right, grey where unknown */
-const GREEN="#3fbf5a",UNK="#3a4352";
+const GREEN="#3fbf5a",UNK="#3a4352",ORANGE="#ff9f1a";
 function ringCols(n,f){
   if(f.s===2)return[GREEN,GREEN];
+  if(f.s===1)return[ORANGE,ORANGE];
   return[f.r?RCOL[BEE[n].r]:UNK,f.c?BCOL[BEE[n].c]:UNK];
 }
 /* what every guess so far has revealed about each hex */
@@ -448,7 +457,15 @@ function renderPicker(){
   $("rar").innerHTML=["All",...RORDER].map(r=>`<button data-r="${r}" class="${rarF===r?"on":""}">${r}</button>`).join("");
   $("colf").innerHTML=["All","Red","Blue","Colorless"].map(r=>`<button data-c="${r}" class="${colF===r?"on":""}">${r==="All"?"Any colour":r}</button>`).join("");
 }
-function renderAll(){renderBoard();renderSide();renderHist();renderPicker()}
+/* bees known to be in the pattern but not yet placed right, shown under the hive */
+function renderTray(){
+  const seen=new Set(),found=new Set();
+  for(const g of G.guesses)for(const k in g.b){const s=g.f[k].s;if(s===1)seen.add(g.b[k]);if(s===2)found.add(g.b[k])}
+  const list=NAMES.filter(n=>seen.has(n)&&!found.has(n));
+  $("tray").hidden=!list.length;
+  $("trayBees").innerHTML=list.map(n=>`<button data-b="${n}" class="${tool===n?"on":""}" title="${n}"><img src="${FACES[n]}" alt="">${n}</button>`).join("");
+}
+function renderAll(){renderBoard();renderSide();renderHist();renderPicker();renderTray()}
 const say=t=>{$("msg").textContent=t};
 
 /* events */
@@ -457,11 +474,12 @@ $("hive").addEventListener("click",e=>{
   if(tool===null||G.board[k]===tool)delete G.board[k];else G.board[k]=tool;
   say("");save();renderBoard();
 });
-$("picker").addEventListener("click",e=>{const b=e.target.closest(".bee");if(!b)return;tool=b.dataset.b;renderPicker()});
+$("picker").addEventListener("click",e=>{const b=e.target.closest(".bee");if(!b)return;tool=b.dataset.b;renderPicker();renderTray()});
+$("trayBees").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tool=b.dataset.b;renderPicker();renderTray()});
 $("rar").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;rarF=b.dataset.r;renderPicker()});
 $("colf").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;colF=b.dataset.c;renderPicker()});
 $("q").addEventListener("input",e=>{q=e.target.value;renderPicker()});
-$("eraser").addEventListener("click",()=>{tool=null;renderPicker()});
+$("eraser").addEventListener("click",()=>{tool=null;renderPicker();renderTray()});
 $("clear").addEventListener("click",()=>{if(G.status!=="play")return;G.board={};save();renderBoard()});
 $("modes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;setGame(loadGame(b.dataset.m));say("")});
 $("hint").addEventListener("click",()=>{if(G.hints<G.k){G.hints++;save();renderSide()}});
@@ -512,7 +530,7 @@ function showEnd(){
 }
 $("share").addEventListener("click",async()=>{
   const tot=Object.keys(P.cells).length;
-  const lines=G.guesses.map(g=>{const v=Object.values(g.f);const c=s=>v.filter(x=>x.s===s).length;const ok=v.filter(x=>x.s===2).length,part=v.filter(x=>x.s!==2&&(x.r||x.c)).length;return "🟩".repeat(ok)+"🟧".repeat(part)+"⬛".repeat(v.length-ok-part)});
+  const lines=G.guesses.map(g=>{const v=Object.values(g.f);const c=s=>v.filter(x=>x.s===s).length;const ok=c(2),ws=c(1),part=v.filter(x=>x.s===0&&(x.r||x.c)).length;return "🟩".repeat(ok)+"🟨".repeat(ws)+"🟧".repeat(part)+"⬛".repeat(v.length-ok-ws-part)});
   const head=`Bee Swarmdle · ${MODES[G.mode].t}${G.mode==="unl"?` (${G.k})`:` #${DAYNO}`} · ${G.status==="won"?G.guesses.length:"X"}/${MAXT}${G.hints?` · ${G.hints} hint`:""}`;
   const txt=head+"\n"+lines.join("\n")+`\n${tot} bees hidden`;
   try{await navigator.clipboard.writeText(txt);$("shareMsg").textContent="Copied to clipboard."}catch(e){$("shareMsg").textContent=txt}
