@@ -222,7 +222,8 @@ aside,.hist,dialog{border:3px solid #000;box-shadow:5px 5px 0 #000}
         <div class="legend">
           <span><i style="background:var(--ok)"></i>Right</span>
           <span><i style="background:#ff9f1a"></i>Wrong spot</span>
-          <span><i style="background:linear-gradient(90deg,#bda4ff 50%,#e8402a 50%)"></i>Rarity | colour</span>
+          <span><i style="background:linear-gradient(90deg,#bda4ff 50%,var(--no) 50%)"></i>Left half: rarity match</span>
+          <span><i style="background:linear-gradient(90deg,var(--no) 50%,#e8402a 50%)"></i>Right half: colour match</span>
           <span><i style="background:var(--no)"></i>Unknown</span>
         </div>
       </div>
@@ -233,7 +234,10 @@ aside,.hist,dialog{border:3px solid #000;box-shadow:5px 5px 0 #000}
 
 <dialog id="help"><div class="dh"><h2>How to play</h2><button class="x" data-close aria-label="Close">×</button></div><div class="db">
 <p>Rebuild the hidden hive combos in 6 tries. Easy hides 1, Medium 2, Hard 3. Some hexes stay empty.</p>
-<p>After each guess the hive clears, keeping bees in the right spot (green). Each hex outline remembers what you found: rarity colour on the left half, bee colour (red, blue or white) on the right, grey while unknown. A bee in the pattern but in the wrong spot turns orange and waits under the hive.</p>
+<p>After each guess the hive clears, keeping bees in the right spot (green). Each hex outline remembers what you found:</p>
+<p><b>Left half = rarity.</b> It turns that rarity's colour once a bee with the same rarity as the hidden bee has been tried there.</p>
+<p><b>Right half = colour.</b> It turns red, blue or white once a bee with the same colour as the hidden bee has been tried there.</p>
+<p>A half stays grey while unknown. A bee in the pattern but in the wrong spot turns orange and waits under the hive.</p>
 <p>Combos keep their in-game shape and are never rotated. Gifted isn't needed. New puzzles at midnight.</p>
 </div></dialog>
 
