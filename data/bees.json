@@ -1,0 +1,186 @@
+{
+ "Baby": {
+  "rarity": "Legendary",
+  "color": "Colorless"
+ },
+ "Basic": {
+  "rarity": "Common",
+  "color": "Colorless"
+ },
+ "Bear": {
+  "rarity": "Event",
+  "color": "Colorless"
+ },
+ "Bomber": {
+  "rarity": "Rare",
+  "color": "Colorless"
+ },
+ "Brave": {
+  "rarity": "Rare",
+  "color": "Colorless"
+ },
+ "Bubble": {
+  "rarity": "Epic",
+  "color": "Blue"
+ },
+ "Bucko": {
+  "rarity": "Epic",
+  "color": "Blue"
+ },
+ "Bumble": {
+  "rarity": "Rare",
+  "color": "Blue"
+ },
+ "Buoyant": {
+  "rarity": "Mythic",
+  "color": "Blue"
+ },
+ "Carpenter": {
+  "rarity": "Legendary",
+  "color": "Colorless"
+ },
+ "Cobalt": {
+  "rarity": "Event",
+  "color": "Blue"
+ },
+ "Commander": {
+  "rarity": "Epic",
+  "color": "Colorless"
+ },
+ "Cool": {
+  "rarity": "Rare",
+  "color": "Blue"
+ },
+ "Crimson": {
+  "rarity": "Event",
+  "color": "Red"
+ },
+ "Demo": {
+  "rarity": "Epic",
+  "color": "Colorless"
+ },
+ "Demon": {
+  "rarity": "Legendary",
+  "color": "Red"
+ },
+ "Diamond": {
+  "rarity": "Legendary",
+  "color": "Blue"
+ },
+ "Digital": {
+  "rarity": "Event",
+  "color": "Colorless"
+ },
+ "Exhausted": {
+  "rarity": "Epic",
+  "color": "Colorless"
+ },
+ "Festive": {
+  "rarity": "Event",
+  "color": "Red"
+ },
+ "Fire": {
+  "rarity": "Epic",
+  "color": "Red"
+ },
+ "Frosty": {
+  "rarity": "Epic",
+  "color": "Blue"
+ },
+ "Fuzzy": {
+  "rarity": "Mythic",
+  "color": "Colorless"
+ },
+ "Gummy": {
+  "rarity": "Event",
+  "color": "Colorless"
+ },
+ "Hasty": {
+  "rarity": "Rare",
+  "color": "Colorless"
+ },
+ "Honey": {
+  "rarity": "Epic",
+  "color": "Colorless"
+ },
+ "Lion": {
+  "rarity": "Legendary",
+  "color": "Colorless"
+ },
+ "Looker": {
+  "rarity": "Rare",
+  "color": "Colorless"
+ },
+ "Music": {
+  "rarity": "Legendary",
+  "color": "Colorless"
+ },
+ "Ninja": {
+  "rarity": "Legendary",
+  "color": "Blue"
+ },
+ "Photon": {
+  "rarity": "Event",
+  "color": "Colorless"
+ },
+ "Precise": {
+  "rarity": "Mythic",
+  "color": "Red"
+ },
+ "Puppy": {
+  "rarity": "Event",
+  "color": "Colorless"
+ },
+ "Rad": {
+  "rarity": "Rare",
+  "color": "Red"
+ },
+ "Rage": {
+  "rarity": "Epic",
+  "color": "Red"
+ },
+ "Rascal": {
+  "rarity": "Rare",
+  "color": "Red"
+ },
+ "Riley": {
+  "rarity": "Epic",
+  "color": "Red"
+ },
+ "Shocked": {
+  "rarity": "Epic",
+  "color": "Colorless"
+ },
+ "Shy": {
+  "rarity": "Legendary",
+  "color": "Red"
+ },
+ "Spicy": {
+  "rarity": "Mythic",
+  "color": "Red"
+ },
+ "Stubborn": {
+  "rarity": "Rare",
+  "color": "Colorless"
+ },
+ "Tabby": {
+  "rarity": "Event",
+  "color": "Colorless"
+ },
+ "Tadpole": {
+  "rarity": "Mythic",
+  "color": "Blue"
+ },
+ "Vector": {
+  "rarity": "Mythic",
+  "color": "Colorless"
+ },
+ "Vicious": {
+  "rarity": "Event",
+  "color": "Blue"
+ },
+ "Windy": {
+  "rarity": "Event",
+  "color": "Colorless"
+ }
+}

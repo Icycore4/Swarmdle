@@ -1,0 +1,5 @@
+# Everyone, including AI search and answer engines, is welcome to read this site.
+User-agent: *
+Allow: /
+
+Sitemap: https://swarmdle.xyz/sitemap.xml
