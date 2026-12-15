@@ -69,7 +69,7 @@ def shape_svg(c, R=34, label=True, cls="shape"):
 
 # ---------- page shell ----------
 FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;500;600&display=swap" rel="stylesheet">'
-ICONS = '<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><meta name="theme-color" content="#151b25">'
+ICONS = '<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=3"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=3"><link rel="icon" href="/favicon.ico?v=3" sizes="any"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3"><link rel="manifest" href="/site.webmanifest"><meta name="theme-color" content="#151b25">'
 LOGO = '<svg width="26" height="26" viewBox="0 0 15 15" shape-rendering="crispEdges" aria-hidden="true"><rect width="15" height="15" fill="#8b5cf6"/><g fill="#e8f4ff"><rect x="2" y="1" width="4" height="3"/><rect x="9" y="1" width="4" height="3"/></g><rect x="3" y="4" width="9" height="9" fill="#1b1b1b"/><g fill="#ffd21f"><rect x="4" y="5" width="7" height="2"/><rect x="4" y="9" width="7" height="2"/></g><rect x="4" y="7" width="7" height="2" fill="#1b1b1b"/><g fill="#fff"><rect x="5" y="5" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/></g><rect x="7" y="13" width="1" height="2" fill="#1b1b1b"/></svg>'
 
 def page(path, title, desc, body, crumbs=(), jsonld=(), ogimg="/og.png"):
