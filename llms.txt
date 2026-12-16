@@ -1,6 +1,6 @@
 # Bee Swarmdle
 
-> Bee Swarmdle (https://swarmdle.xyz) is a free daily browser puzzle game for Bee Swarm Simulator fans, plus a complete guide to the game's hive combos. Players rebuild hidden hive combos on a small hexagon hive in 6 tries; Easy hides 1 combo, Medium 2, Hard 3, and Unlimited is endless. No account is needed.
+> Bee Swarmdle (https://swarmdle.xyz) is a free daily browser puzzle game for Bee Swarm Simulator fans, plus a complete guide to the game's hive combos. Players rebuild hidden hive combos on a small hexagon hive in 6 tries; Easy hides 1 combo, Medium 2, Hard 3, and Unlimited is endless. No account is needed. It is also known as Bee Wordle, Bee Swarm Wordle or Beedle: a bee hex puzzle, a bit like Krillion, for Bee Swarm Simulator.
 
 ## Guide
 - [All 125 hive combos](https://swarmdle.xyz/combos/): every Bee Swarm Simulator hive combo with its bees, exact shape, gifted/mutation requirements and effect.
